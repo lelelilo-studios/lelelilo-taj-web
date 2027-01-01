@@ -1,3 +1,239 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Taj Mahal</title>
-<style>html,body{height:100%;margin:0}body{display:grid;place-content:center;gap:12px;text-align:center;background:#14110e;color:#efe6d6;font:18px system-ui,sans-serif}p{margin:0;opacity:.7}</style></head>
-<body><h1>Taj Mahal</h1><p>The gate, the garden, the river, the tomb.</p><p>Still being built. Coming soon.</p></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1d2430">
+<meta name="description" content="Walk through the Taj Mahal as it stands: the gate, the garden, the river, the tomb. One winter morning, from first light.">
+<meta name="author" content="lelelilo.com">
+<title>Taj Mahal</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Taj Mahal">
+<meta property="og:description" content="Walk through the Taj Mahal as it stands: the gate, the garden, the river, the tomb.">
+<meta property="og:image" content="og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="game-orientation" content="any">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Taj Mahal">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { --night: #1d2430; --stone: #f1ece2; --soft: rgb(241 236 226 / .72); --line: rgb(241 236 226 / .26); --veil: rgb(20 25 34 / .62); --red: #e08a72;
+    --top: max(12px, env(safe-area-inset-top)); --left: max(14px, env(safe-area-inset-left)); --right: max(14px, env(safe-area-inset-right)); --bottom: max(14px, env(safe-area-inset-bottom));
+    --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif; }
+  html, body { margin: 0; height: 100%; background: var(--night); color: var(--stone); overflow: hidden; overscroll-behavior: none; }
+  body { font: 400 15px/1.5 system-ui, 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--stone); outline-offset: 2px; }
+  canvas#lelelilo { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; touch-action: none; outline: none; }
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; box-sizing: border-box;
+    padding: calc(var(--top) + 12px) calc(var(--right) + 8px) calc(var(--bottom) + 40px) calc(var(--left) + 8px);
+    background: linear-gradient(#1d2430, #3b3f50 62%, #6b5a5c 88%, #94705f); text-align: center; transition: opacity 1.6s ease; z-index: 9; }
+  .screen.gone { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity 1.6s ease, visibility 0s 1.6s; }
+  .screen.hidden { display: none; }
+  .title { width: min(260px, 58vw); height: auto; }
+  h1 { margin: 0; font: 400 clamp(28px, 6vw, 42px)/1.15 var(--serif); letter-spacing: .01em; }
+  h2 { margin: 0; font: 400 24px/1.2 var(--serif); }
+  p { margin: 0; max-width: 34em; }
+  .screen p { color: var(--soft); }
+  .bar { width: min(260px, 58vw); height: 2px; background: var(--line); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--stone); transition: width .3s ease; }
+  .status { font-size: 14px; color: var(--soft); min-height: 1.5em; }
+  .browsers { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 34em; }
+  .browsers a { color: var(--stone); text-decoration: none; padding: 13px 18px; border-radius: 3px; border: 1px solid var(--soft); }
+  .err { font: 13px/1.5 ui-monospace, monospace; color: var(--red); white-space: pre-wrap; max-width: min(90vw, 900px); max-height: 40vh; overflow: auto; text-align: left; padding: 12px 14px; border: 1px solid var(--red); user-select: text; -webkit-user-select: text; }
+  .help { max-width: 34em; text-align: left; padding: 12px 16px; border: 1px solid var(--line); font-size: 14px; }
+  .help.hidden { display: none; }
+  .help ol { margin: 6px 0 0; padding-left: 20px; }
+  .studio { position: absolute; bottom: var(--bottom); left: 50%; transform: translateX(-50%); padding: 14px 16px; font-size: 13px; color: var(--soft); text-decoration: none; }
+  .studio:hover { text-decoration: underline; }
+  #fullscreen-note { position: fixed; left: 50%; bottom: calc(var(--bottom) + 70px); transform: translateX(-50%); z-index: 8; padding: 12px 18px; border-radius: 3px; background: var(--veil); font-size: 14px; white-space: nowrap; }
+  .tools { position: fixed; top: var(--top); right: var(--right); display: flex; gap: 4px; z-index: 6; transition: opacity .5s ease; }
+  .tools button, .flight button { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: rgb(20 25 34 / .30); }
+  .tools button:hover, .flight button:active { background: var(--veil); }
+  .tools button[aria-pressed="true"] { background: var(--stone); color: var(--night); }
+  .tools svg, .flight svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  #mute .off, #mute[aria-pressed="true"] .on { display: none; }
+  #mute[aria-pressed="true"] .off { display: inline; }
+  .held .tools { opacity: 0; pointer-events: none; }
+  .flight { position: fixed; right: var(--right); bottom: calc(var(--bottom) + 8px); display: none; flex-direction: column; gap: 8px; z-index: 6; }
+  @media (pointer: coarse) { body:has(#fly[aria-pressed="true"]) .flight { display: flex; } body:has(#fly[aria-pressed="true"]) .words { padding: 0 60px; } }
+  .covered .words, .covered .flight { visibility: hidden; }
+  .words { position: fixed; left: var(--left); right: var(--right); bottom: calc(var(--bottom) + 18px); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; z-index: 5; pointer-events: none;  }
+  .words > .on { background: rgb(20 25 34 / .58); border-radius: 3px; }
+  .words > * { opacity: 0; transition: opacity .7s ease; }
+  .words > .on { opacity: 1; }
+  #name { font: 400 clamp(20px, 3.4vw, 27px)/1.2 var(--serif); padding: 10px 18px; min-height: 48px; }
+  #name.on { pointer-events: auto; }
+  #say { max-width: 36em; font-size: 15px; padding: 10px 16px; display: none; }
+  #say.on { display: block; }
+  #hint { font-size: 14px; color: var(--stone); padding: 6px 14px; }
+  #ring { position: fixed; left: -52px; top: -52px; width: 104px; height: 104px; border-radius: 50%; border: 1px solid var(--soft); box-sizing: border-box; pointer-events: none; opacity: 0; transition: opacity .2s ease; z-index: 4; }
+  #ring.on { opacity: .8; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px; border-radius: 50%; background: rgb(241 236 226 / .35); }
+  .sheet { position: fixed; inset: 0; z-index: 7; visibility: hidden; opacity: 0; transition: opacity .25s ease, visibility 0s .25s; }
+  .sheet:not(.on), .sheet:not(.on) * { pointer-events: none !important; }
+  .sheet.on { visibility: visible; opacity: 1; transition: opacity .25s ease; }
+  .full { background: var(--night); box-sizing: border-box; padding: var(--top) var(--right) var(--bottom) var(--left); display: flex; flex-direction: column; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+  .close { width: 48px; height: 48px; font-size: 0; position: relative; flex: none; }
+  .close::before, .close::after { content: ''; position: absolute; left: 14px; right: 14px; top: 23px; height: 1.5px; background: currentColor; rotate: 45deg; }
+  .close::after { rotate: -45deg; }
+  #levels { display: flex; flex-wrap: wrap; gap: 0 4px; }
+  #levels button { padding: 0 12px; height: 48px; color: var(--soft); border-bottom: 1.5px solid transparent; }
+  #levels button[aria-pressed="true"] { color: var(--stone); border-color: var(--stone); }
+  .table { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; padding: 8px 0; }
+  #paper { position: relative; width: min(100cqw, calc(100cqh * var(--shape, 1))); cursor: crosshair; }
+  #drawing { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .82; }
+  .pin { position: absolute; width: 48px; height: 48px; margin: -24px; display: grid; place-items: center; }
+  .pin i { width: 9px; height: 9px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px var(--night); }
+  .pin span { position: absolute; left: 50%; top: 33px; translate: -50%; white-space: nowrap; font-size: 13px; line-height: 1.2; padding: 1px 5px; background: rgb(29 36 48 / .8); opacity: 0; pointer-events: none; }
+  .pin:hover, .pin:focus-visible { z-index: 2; }
+  .pin:hover span, .pin:focus-visible span { opacity: 1; }
+  #me { position: absolute; width: 22px; height: 22px; margin: -11px; display: none; pointer-events: none; }
+  #me.on { display: block; }
+  #hour .panel { position: absolute; top: calc(var(--top) + 60px); right: var(--right); width: min(330px, calc(100vw - 28px)); box-sizing: border-box; padding: 14px 18px 10px; background: var(--veil); backdrop-filter: blur(10px); border-radius: 4px; pointer-events: auto; }
+  #hour { pointer-events: none; }
+  #hour .row { display: flex; justify-content: space-between; align-items: center; }
+  #clock { font: 400 28px/1 var(--serif); font-variant-numeric: tabular-nums; }
+  #slide { width: 100%; height: 48px; margin: 0; accent-color: var(--stone); }
+  #runs { height: 48px; padding: 0 2px 0 12px; color: var(--soft); }
+  #runs::after { content: 'Stands still'; }
+  #runs[aria-pressed="true"]::after { content: 'Time goes by'; }
+  .text { overflow: auto; flex: 1; user-select: text; -webkit-user-select: text; padding: 8px 4px 40px; }
+  .text > div { max-width: 40em; margin: 0 auto; display: grid; gap: 14px; }
+  .text a { color: inherit; }
+  .text h3 { margin: 12px 0 0; font: 400 19px/1.3 var(--serif); }
+  .text ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+  kbd { font: 13px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="lelelilo" tabindex="0" aria-label="The Taj Mahal, to walk through"></canvas>
+<div id="ring"><div id="knob"></div></div>
+<nav class="tools" aria-label="Tools">
+  <button data-open="plan" title="Plan (M)" aria-label="Plan"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 12h5M15 12h5M12 4v4M12 16v4M9.5 9.5h5v5h-5z"/></svg></button>
+  <button data-open="hour" title="Hour of the morning (T)" aria-label="Hour of the morning"><svg viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 5v4M4.5 9.5l2.6 2.6M19.5 9.5l-2.6 2.6"/></svg></button>
+  <button id="fly" title="Fly (F)" aria-label="Fly" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2.5 13c3.5-4.5 7-4.5 9.5 0 2.5-4.5 6-4.5 9.5 0M12 13v1.5"/></svg></button>
+  <button id="mute" title="Mute (N)" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+  <button id="tell" title="About this place (I)" aria-label="About this place"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></svg></button>
+  <button data-open="about" title="Sources and credits" aria-label="Sources and credits"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></svg></button>
+</nav>
+<div class="flight"><button id="up" aria-label="Higher"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button id="down" aria-label="Lower"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>
+<div class="words" aria-live="polite"><div id="hint"></div><button id="name"></button><p id="say"></p></div>
+<section class="sheet full" id="plan" aria-label="Plan">
+  <div class="head"><div id="levels"></div><button class="close" data-shut>Close</button></div>
+  <div class="table"><div id="paper"><img id="drawing" alt=""><div id="pins"></div><svg id="me" viewBox="0 0 22 22"><path d="M11 1l7 19-7-4.5L4 20z" fill="#f1ece2" stroke="#1d2430" stroke-width="1.5"/></svg></div></div>
+</section>
+<section class="sheet" id="hour" aria-label="Hour of the morning">
+  <div class="panel"><div class="row"><span id="clock"></span><button id="runs" aria-pressed="true"></button></div><input id="slide" type="range" aria-label="Hour"></div>
+</section>
+<section class="sheet full" id="about" aria-label="Sources and credits">
+  <div class="head"><h2>Sources and credits</h2><button class="close" data-shut>Close</button></div>
+  <div class="text"><div id="credits">
+    <p>This is the Taj Mahal at Agra as it stands today, rebuilt from its published measures, old surveys and photographs, on a February morning. It is not a scan. Where no source could be found the gap was filled with what is likely, and is listed below.</p>
+    <p>Mumtaz Mahal died in June 1631. Shah Jahan had her tomb begun in 1632 and most of it was finished by 1643, the outer courts by 1653. Ustad Ahmad Lahori is named as its architect, Amanat Khan wrote its inscriptions and signed them.</p>
+    <h3>Measures</h3>
+    <ul>
+      <li>Ebba Koch and Richard André Barraud: survey of the complex, 1995 to 1999, in <i>The Complete Taj Mahal</i>, London 2006 (its table as quoted by S. Surya, 2017, and R. Balasubramaniam, 2009)</li>
+      <li>Muhammad Moin-ud-Din: <i>The Taj and Its Environments</i>, Agra 1924</li>
+      <li>Col. J. A. Hodgson: survey of 1825, <i>Journal of the Royal Asiatic Society</i> 7, 1843</li>
+      <li>James Fergusson: <i>History of Indian and Eastern Architecture</i></li>
+      <li>Drawings by draughtsmen of Agra, 1808 to 1822, Victoria and Albert Museum, London</li>
+    </ul>
+    <h3>After the work of others</h3>
+    <ul>
+      <li>The letters round the southern arch (Quran, sura 36) are drawn after <a href="https://commons.wikimedia.org/wiki/File:Southern_Portal_-_Taj_Mahal_-_Agra_2014-05-14_3793.JPG" target="_blank" rel="noopener">a photograph by Biswarup Ganguly</a>, 2014, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, set straight and followed as outlines.</li>
+    </ul>
+    <p>Everything else you see and hear was made for this walk: stone, inlay, plants, light and sound. Many photographs were studied for it; none is shown.</p>
+    <h3>Not known, and filled in</h3>
+    <ul>
+      <li>Inscriptions other than the southern one are plain bands: letters are only written where they could be compared with a photograph.</li>
+      <li>The turns of the stairs inside the walls between the storeys, the lamps in the stairs, and the exact lean of the minarets (here 20 cm outwards at the top).</li>
+      <li>Rooms that are closed to visitors have shut doors: those within the marble platform, those under the river terrace, and the corner rooms of the gate.</li>
+      <li>The hall's echo is worked out from its size and its stone. It lasts 13 to 18 seconds; the 28 that are often told of were never measured in print.</li>
+      <li>No single tree stands where it does in the garden, but the kinds do.</li>
+    </ul>
+  </div></div>
+</section>
+<div class="screen" id="loading" role="status" aria-live="polite">
+  <img class="title" src="favicon.svg" alt="">
+  <h1>Taj Mahal</h1>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="status" id="status">Before sunrise, Agra</div>
+  <a class="studio" href="https://lelelilo.com/?ref=lelelilo-taj" target="_blank" rel="noopener">lelelilo.com</a>
+</div>
+<div class="screen hidden" id="unsupported">
+  <h1>This browser can't open the walk</h1>
+  <p>It needs WebGPU, which this browser doesn't offer yet. These do:</p>
+  <div class="browsers">
+    <a href="https://www.google.com/chrome/" rel="noopener">Chrome, on computers and Android</a>
+    <a href="https://www.microsoft.com/edge" rel="noopener">Edge</a>
+    <a href="https://www.apple.com/safari/" rel="noopener">Safari 26 or later, on Mac, iPhone and iPad</a>
+  </div>
+  <div class="help hidden" id="linux-help"></div>
+  <p id="why" style="font-size:13px"></p>
+</div>
+<div class="screen hidden" id="failed">
+  <h1>The walk could not start</h1>
+  <p>Something went wrong. Opening it again usually helps.</p>
+  <div class="browsers"><a href="." id="again">Open it again</a></div>
+  <div class="err" id="errtext"></div>
+</div>
+<script type="module" src="mobile.js?v=127ec54"></script>
+<script type="module">
+  const BUILD = '127ec54';
+  window.__lelelilo_build = BUILD;
+  const $ = id => document.getElementById(id);
+  const show = id => { for (const s of ['loading', 'unsupported', 'failed']) $(s).classList.toggle('hidden', s !== id); };
+  const setProgress = k => { $('bar').style.width = `${Math.max(0, Math.min(1, k)) * 100}%`; };
+  const fail = e => { console.error(e); $('errtext').textContent = String(e && e.message || e); $('failed').classList.remove('gone'); show('failed'); };
+  $('again').addEventListener('click', e => { e.preventDefault(); location.reload(); });
+  const LINUX = /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+  const linuxHelp = () => `On Linux WebGPU is still switched off by default. In Chrome, Chromium, Brave or Edge:
+    <ol><li>Open <code>chrome://flags</code> and set <b>Unsafe WebGPU Support</b> to Enabled,</li>
+    <li><b>Vulkan</b> to Enabled,</li><li><b>Preferred Ozone platform</b> to X11,</li><li>then relaunch the browser.</li></ol>`;
+  async function hasWebGPU() {
+    if (!navigator.gpu) return 'This browser has no WebGPU.';
+    try { const a = await navigator.gpu.requestAdapter(); return a ? null : 'WebGPU is there but found no graphics chip it can use.'; }
+    catch (e) { return 'WebGPU could not start: ' + e.message; }
+  }
+  async function fetchWasm(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`The page could not be fetched (${res.status})`);
+    const total = +res.headers.get('content-length') || 2e6, reader = res.body.getReader(), parts = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      parts.push(value); got += value.length;
+      setProgress(Math.min(1, got / total) * 0.2);
+    }
+    return new Response(new Blob(parts), { headers: { 'Content-Type': 'application/wasm' } });
+  }
+  (async () => {
+    const why = await hasWebGPU();
+    if (why) {
+      $('why').textContent = why;
+      if (LINUX) { $('linux-help').innerHTML = linuxHelp(); $('linux-help').classList.remove('hidden'); }
+      show('unsupported'); return;
+    }
+    try {
+      addEventListener('lelelilo-error', e => fail(e.detail));
+      addEventListener('lelelilo-progress', e => setProgress(0.3 + 0.7 * e.detail));
+      const [walk, wasm, page] = await Promise.all([import(`./pkg/taj.js?v=${BUILD}`), fetchWasm(`./pkg/taj_bg.wasm?v=${BUILD}`), import(`./walk.js?v=${BUILD}`)]);
+      addEventListener('lelelilo-ready', () => {
+        setProgress(1);
+        setTimeout(() => $('loading').classList.add('gone'), 150);
+        page.begin(walk);
+        $('lelelilo').focus();
+      }, { once: true });
+      await walk.default({ module_or_path: wasm });
+    } catch (e) { fail(e); }
+  })();
+</script>
+</body>
+</html>
